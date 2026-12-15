@@ -42,7 +42,6 @@ def menu_art(name):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" width="100%" height="110" role="img" aria-label="{name} 메뉴 그림"><rect width="160" height="140" rx="18" fill="#eef3e9"/>{ART.get(name,burger)}</svg>'
 
 def voice(text):
-    # 브라우저 내장 음성 합성: 서버나 유료 API에 개인정보를 전송하지 않는다.
     payload = json.dumps(text, ensure_ascii=False).replace('<', '\u003c')
     components.html(f"""<button id="speak" style="font-size:19px;padding:12px 18px;border:2px solid #376348;border-radius:12px;background:white;color:#20392c;cursor:pointer">🔊 음성 안내 듣기</button> <button id="stop" style="font-size:17px;padding:12px;border:1px solid #376348;border-radius:12px;background:white;color:#20392c">정지</button><p id="msg" role="status" style="font:15px sans-serif;color:#20392c;margin:4px"></p><script>
     const msg=document.getElementById('msg');
@@ -57,7 +56,7 @@ def voice(text):
     document.getElementById('stop').onclick=()=>{{if('speechSynthesis' in window)window.speechSynthesis.cancel();}};
     </script>""", height=100)
 
-
+#!
 DEFAULTS = dict(step=0, shop='카페', mode='따라하기', place='', selected=None, cart=[], payment='', help_count=0, show_help=False)
 for key, value in DEFAULTS.items():
     if key not in st.session_state:
