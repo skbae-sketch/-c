@@ -2,14 +2,14 @@ import streamlit as st
 import streamlit.components.v1 as components
 import json
 
-# 1. 앱 기본 설정과 메뉴 데이터
+# 기본설정
 st.set_page_config(page_title='첫걸음 | 키오스크 연습', page_icon='🌱', layout='centered')
 MENUS = {
     '카페': [('☕','아메리카노',2500),('🥛','카페라테',3500),('🍫','초코라테',4000),('🍓','딸기주스',4500),('🍋','레몬에이드',4000),('🍰','치즈케이크',5000)],
     '패스트푸드': [('🍔','불고기버거',4500),('🍔','치즈버거',5000),('🍗','치킨버거',5500),('🍟','감자튀김',2000),('🥤','콜라',1800),('🍦','아이스크림',2000)]
 }
 MISSIONS = {'카페': ('아메리카노','차갑게','포장', '카드'), '패스트푸드': ('불고기버거','세트','매장', '카드')}
-# V2: 쉬운 용어 사전과 메뉴 사진 (외부 이미지가 실패해도 메뉴 버튼은 유지)
+# 사전
 WORDS = {
     '키오스크': '직원에게 직접 주문하지 않고 화면을 눌러 주문하는 기계입니다.',
     '테이크아웃 / 포장': '음식을 매장에서 먹지 않고 가져가는 것입니다.',
@@ -22,7 +22,7 @@ WORDS = {
     '샷 추가': '커피 원액을 더 넣어 맛을 진하게 만드는 것입니다.',
     '디카페인': '카페인 함량을 줄인 커피입니다.'
 }
-# 외부 사진 대신 메뉴별 직접 그린 벡터 그림을 사용해 연결 오류를 방지한다.
+# 그림
 ART = {
 '아메리카노': '<path d="M52 42h56l-8 80H60z" fill="#a86b3b"/><path d="M57 58h46l-6 58H63z" fill="#55301e"/><path d="M48 42h64" stroke="#333" stroke-width="6"/><path d="M88 42l15-28" stroke="#477a5b" stroke-width="5"/><path d="M64 55l13 10 12-12" fill="none" stroke="#e5c8a5" stroke-width="5"/>',
 '카페라테': '<path d="M43 45h70v40q0 34-35 34T43 85z" fill="#e8d4b2" stroke="#604b3d" stroke-width="3"/><path d="M113 55q35-4 22 26-5 10-22 10" fill="none" stroke="#604b3d" stroke-width="6"/><ellipse cx="78" cy="46" rx="35" ry="12" fill="#b17a44"/><path d="M78 52q-30-17 0-14 30-3 0 14" fill="#fff5dc"/>',
@@ -57,7 +57,7 @@ def voice(text):
     document.getElementById('stop').onclick=()=>{{if('speechSynthesis' in window)window.speechSynthesis.cancel();}};
     </script>""", height=100)
 
-# 2. 화면이 바뀌어도 유지되는 상태
+
 DEFAULTS = dict(step=0, shop='카페', mode='따라하기', place='', selected=None, cart=[], payment='', help_count=0, show_help=False)
 for key, value in DEFAULTS.items():
     if key not in st.session_state:
@@ -93,7 +93,7 @@ def mission_results():
             ('정확한 수량', sum(x['qty'] for x in s.cart)==1),
             ('이용 방법',s.place==place),('결제 방법',s.payment==payment)]
 
-# 3. 접근성 디자인
+# 디자인
 large = st.toggle('큰 글씨 모드', value=True, key='large_text')
 font = 21 if large else 16
 st.markdown(f'''<style>
@@ -110,12 +110,12 @@ st.title('🌱 첫걸음')
 st.caption('천천히, 하나씩. 누구나 할 수 있어요.')
 st.info('연습용 프로그램입니다. 실제 주문이나 결제는 이루어지지 않습니다.')
 
-# V2: 모든 화면에서 이용 가능한 용어 사전
+
 with st.expander('📖 쉬운 키오스크 용어 사전'):
     term = st.selectbox('모르는 단어를 선택하세요', list(WORDS), key='dictionary_word')
     st.write(WORDS[term])
 
-# 4. 첫 화면
+# 첫 화면
 if s.step == 0:
     st.header('어떤 키오스크를 연습할까요?')
     voice('연습할 장소와 연습 방법을 선택한 뒤 연습 시작하기 버튼을 누르세요.')
@@ -126,7 +126,7 @@ if s.step == 0:
         go(1)
     st.stop()
 
-# 공통 진행 표시와 도움말
+# 도움말
 steps = ['시작','이용 방법','메뉴 선택','옵션 선택','장바구니','가상 결제','학습 결과']
 st.progress(s.step/6, text=f'{s.step}/6 단계 · {steps[s.step]}')
 st.caption(f'{s.shop} 키오스크 · {s.mode} 모드')
@@ -146,7 +146,7 @@ if s.step<6:
             st.info(hints[s.step])
             voice(hints[s.step])
 
-# 5. 주문 단계별 기능
+#주문 단계별 기능
 if s.step==1:
     st.header('어디에서 드시나요?')
     for place,label in [('매장','🍽️ 매장에서 먹기'),('포장','🛍️ 포장하기')]:
@@ -232,7 +232,7 @@ elif s.step==6:
     if st.button('다시 연습하기',use_container_width=True):
         reset()
 
-# 6. 뒤로 가기와 초기화
+# 빠꾸
 if 1<=s.step<6:
     st.divider()
     a,b=st.columns(2)
